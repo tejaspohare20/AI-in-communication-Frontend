@@ -1,23 +1,27 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { GamificationProvider } from './components/GamificationSystem'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
-import AIPractice from './pages/AIPractice'
+import AIPractice from './pages/NewAIPractice'
 import PeerChat from './pages/PeerChat'
 import MicroLearning from './pages/MicroLearning'
-import Progress from './pages/Progress'
+
+import AICommunicationMentor from './pages/AICommunicationMentor'
+
 import Achievements from './pages/Achievements'
 import Leaderboard from './pages/Leaderboard'
+import LearningLeaderboard from './pages/LearningLeaderboard'
 import Admin from './pages/Admin'
 import TestEnv from './pages/TestEnv'
 
 // 404 Page Component
 const NotFound = () => {
   return (
-    <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center">
       <div className="text-center max-w-md px-4">
         <div className="text-6xl font-bold text-neutral-300 mb-4">404</div>
         <h1 className="text-2xl font-display font-bold text-neutral-800 mb-2">Page not found</h1>
@@ -38,12 +42,14 @@ const NotFound = () => {
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
+      <GamificationProvider>
+        <Router>
+          <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/test-env" element={<TestEnv />} />
+          
           <Route
             path="/dashboard"
             element={
@@ -76,14 +82,16 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
-            path="/progress"
+            path="/ai-communication-mentor"
             element={
               <ProtectedRoute>
-                <Progress />
+                <AICommunicationMentor />
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/achievements"
             element={
@@ -101,6 +109,14 @@ function App() {
             }
           />
           <Route
+            path="/learning-leaderboard"
+            element={
+              <ProtectedRoute>
+                <LearningLeaderboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/admin"
             element={
               <ProtectedRoute>
@@ -112,7 +128,8 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
-    </AuthProvider>
+    </GamificationProvider>
+  </AuthProvider>
   )
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Navbar from '../components/Navbar'
+import Navbar from '../components/NewNavbar'
 import { useAuth } from '../context/AuthContext'
 import axios from 'axios'
 
@@ -19,12 +19,16 @@ const Dashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const response = await axios.get('/api/progress/update')
+      const token = localStorage.getItem('token');
+      const response = await axios.get('/api/progress/update', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
       if (response.data.progress) {
-        setStats(response.data.progress)
+        setStats(response.data.progress);
+        console.log('Dashboard stats loaded:', response.data.progress);
       }
     } catch (error) {
-      console.error('Failed to fetch stats:', error)
+      console.error('Failed to fetch stats:', error);
     }
   }
 
@@ -61,6 +65,36 @@ const Dashboard = () => {
             strokeLinejoin="round"
             strokeWidth={1.5}
             d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+          />
+        </svg>
+      ),
+    },
+    {
+      title: 'AI Communication Mentor',
+      desc: 'Structured 25-level English learning journey from basic words to professional fluency.',
+      href: '/ai-communication-mentor',
+      gradient: 'from-indigo-500 to-purple-600',
+      bgColor: 'bg-indigo-50',
+      textColor: 'text-indigo-600',
+      icon: (
+        <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M12 14l9-5-9-5-9 5 9 5z"
+          />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
+          />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M12 14l-4-2-4 2M12 14l4-2 4 2"
           />
         </svg>
       ),
@@ -141,31 +175,31 @@ const Dashboard = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
       <Navbar />
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Welcome Section */}
         <section className="mb-8">
           <div className="flex items-center gap-2 mb-4">
             <span className="h-2 w-2 rounded-full bg-success-500 animate-pulse" />
-            <span className="text-sm text-neutral-500 font-medium">
+            <span className="text-sm text-gray-600 font-medium drop-shadow-sm">
               {new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())}
             </span>
           </div>
           
-          <div className="bg-white rounded-2xl p-8 shadow-card border border-neutral-200">
+          <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-8 shadow-2xl border border-white/30">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-display font-semibold text-neutral-800 leading-tight mb-3">
+              <h1 className="text-4xl font-display font-bold text-gray-800 leading-tight mb-3 drop-shadow-sm">
                 Welcome back, {user?.username?.split(' ')[0] || user?.name?.split(' ')[0] || 'Learner'} 👋
               </h1>
-              <p className="text-lg text-neutral-600 mb-6">
+              <p className="text-lg text-gray-600 mb-6 font-medium drop-shadow-sm">
                 Your session awaits. Keep up the momentum and unlock new achievements today.
               </p>
               
               <div className="flex flex-wrap gap-3">
                 <Link
                   to="/ai-practice"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary-500 text-white font-semibold hover:bg-primary-600 transition-colors shadow-sm"
+                  className="dashboard-action-btn inline-flex items-center gap-2"
                 >
                   Launch AI Studio
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -174,7 +208,7 @@ const Dashboard = () => {
                 </Link>
                 <Link
                   to="/micro-learning"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-neutral-300 text-neutral-700 font-medium hover:bg-neutral-100 transition-colors"
+                  className="dashboard-action-btn inline-flex items-center gap-2"
                 >
                   Continue Learning
                 </Link>
@@ -185,33 +219,37 @@ const Dashboard = () => {
 
         {/* Stats Cards */}
         <section className="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {insightCards.map((card) => (
-            <div key={card.label} className="bg-white rounded-xl p-6 shadow-card border border-neutral-200 hover:shadow-hover transition-shadow">
+          {insightCards.map((card, index) => (
+            <div 
+              key={card.label} 
+              className="premium-card rounded-xl p-6 hover:-translate-y-1"
+              style={{ animationDelay: `${index * 0.1}s` }}
+            >
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide">{card.label}</span>
+                <span className="text-xs font-medium text-gray-500 uppercase tracking-wide drop-shadow-sm">{card.label}</span>
                 <div className={`p-2 rounded-lg ${card.bgColor} ${card.color}`}>
                   {card.icon}
                 </div>
               </div>
               <div className="flex items-baseline gap-1">
-                <p className="text-3xl font-display font-semibold text-neutral-800">{card.value}</p>
+                <p className="text-3xl font-display font-bold text-gray-800 drop-shadow-sm">{card.value}</p>
                 {card.unit && <span className="text-lg text-neutral-500 font-medium">{card.unit}</span>}
               </div>
-              <p className="mt-2 text-sm text-success-600 font-medium">{card.trend}</p>
+              <p className="mt-2 text-sm text-success-600 font-medium drop-shadow-sm">{card.trend}</p>
             </div>
           ))}
         </section>
 
         {/* Streak and Next Badge Section */}
         <section className="mb-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white rounded-xl p-6 shadow-card border border-neutral-200">
+          <div className="lg:col-span-2 premium-card rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-1">Current Streak</p>
-                <p className="text-3xl font-display font-semibold text-neutral-800">{stats.streakDays} days 🔥</p>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1 drop-shadow-sm">Current Streak</p>
+                <p className="text-3xl font-display font-bold text-gray-800 drop-shadow-sm">{stats.streakDays} days 🔥</p>
               </div>
               <div className="text-right">
-                <p className="text-sm text-neutral-600">Goal: 30 days</p>
+                <p className="text-sm text-gray-600 drop-shadow-sm">Goal: 30 days</p>
               </div>
             </div>
             <div className="h-3 rounded-full bg-neutral-100 overflow-hidden">
@@ -220,22 +258,22 @@ const Dashboard = () => {
                 style={{ width: `${Math.min(stats.streakDays, 30) / 30 * 100}%` }}
               />
             </div>
-            <p className="mt-3 text-sm text-neutral-600">
+            <p className="mt-3 text-sm text-gray-600 drop-shadow-sm">
               {30 - Math.min(stats.streakDays, 30)} days to reach your goal
             </p>
           </div>
           
-          <div className="bg-gradient-to-br from-purple-50 to-primary-50 rounded-xl p-6 border border-purple-200">
+          <div className="bg-gradient-to-br from-purple-100 to-blue-100 rounded-xl p-6 border border-purple-200 shadow-premium">
             <div className="flex items-start gap-3">
-              <div className="p-3 bg-white rounded-xl shadow-sm">
+              <div className="p-3 bg-white rounded-xl shadow-premium">
                 <svg className="h-6 w-6 text-warning-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                 </svg>
               </div>
               <div>
-                <p className="text-xs font-medium text-purple-600 uppercase tracking-wide mb-1">Next Badge</p>
-                <p className="text-lg font-semibold text-neutral-800 mb-1">30 Minutes Mastery</p>
-                <p className="text-sm text-neutral-600">Practice {30 - (stats.totalMinutes % 30)} more minutes to unlock</p>
+                <p className="text-xs font-medium text-purple-600 uppercase tracking-wide mb-1 drop-shadow-sm">Next Badge</p>
+                <p className="text-lg font-bold text-gray-800 mb-1 drop-shadow-sm">30 Minutes Mastery</p>
+                <p className="text-sm text-gray-600 drop-shadow-sm">Practice {30 - (stats.totalMinutes % 30)} more minutes to unlock</p>
               </div>
             </div>
           </div>
@@ -243,13 +281,13 @@ const Dashboard = () => {
 
         {/* Quick Actions */}
         <section>
-          <h2 className="text-xl font-display font-semibold text-neutral-800 mb-4">Quick Actions</h2>
+          <h2 className="text-xl font-display font-bold text-gray-800 mb-4 drop-shadow-sm">Quick Actions</h2>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {quickActions.map((action) => (
               <Link
                 key={action.href}
                 to={action.href}
-                className="group bg-white rounded-xl p-6 shadow-card border border-neutral-200 hover:shadow-hover hover:border-neutral-300 transition-all"
+                className="group premium-card rounded-xl p-6 hover:border-blue-300 transition-all"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className={`p-3 rounded-xl ${action.bgColor} ${action.textColor} group-hover:scale-110 transition-transform`}>
@@ -259,12 +297,14 @@ const Dashboard = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-semibold text-neutral-800 mb-2">{action.title}</h3>
-                <p className="text-sm text-neutral-600 leading-relaxed">{action.desc}</p>
+                <h3 className="text-lg font-bold text-gray-800 mb-2 drop-shadow-sm">{action.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed drop-shadow-sm">{action.desc}</p>
               </Link>
             ))}
           </div>
         </section>
+
+
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import Navbar from '../components/Navbar'
+import Navbar from '../components/NewNavbar'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
 
@@ -275,13 +275,13 @@ const AIPractice = () => {
             <h3 className="font-semibold text-success-800">Overall Score</h3>
             <span className="text-2xl font-bold text-success-600">{comprehensiveFeedback.score}/100</span>
           </div>
-          <div className="w-full bg-neutral-200 rounded-full h-2.5">
+          <div className="w-full bg-slate-200 rounded-full h-2.5">
             <div 
               className="bg-success-600 h-2.5 rounded-full" 
               style={{ width: `${comprehensiveFeedback.score}%` }}
             ></div>
           </div>
-          <p className="text-xs text-neutral-500 mt-2">
+          <p className="text-xs text-slate-500 mt-2">
             {comprehensiveFeedback.score >= 90 
               ? "Excellent! Near-native proficiency" 
               : comprehensiveFeedback.score >= 70 
@@ -293,12 +293,12 @@ const AIPractice = () => {
         {/* Feedback Categories */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {feedbackItems.map((category, index) => (
-            <div key={index} className="bg-white rounded-xl p-4 border border-neutral-200">
+            <div key={index} className="bg-white rounded-xl p-4 border border-slate-200">
               <div className="flex items-center mb-3">
                 <span className="text-xl mr-2">{category.icon}</span>
                 <h4 className={`font-semibold ${category.color}`}>{category.title}</h4>
               </div>
-              <ul className="text-neutral-700 text-sm space-y-1">
+              <ul className="text-slate-700 text-sm space-y-1">
                 {category.items.map((item, itemIndex) => (
                   <li key={itemIndex} className="flex items-start">
                     <span className="text-success-500 mr-2">•</span>
@@ -329,7 +329,7 @@ const AIPractice = () => {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
       <Navbar />
       {showLevelUp && (
         <div className="fixed top-4 right-4 z-50 animate-bounce">
@@ -346,23 +346,23 @@ const AIPractice = () => {
               <span className="text-xl">🎤</span>
               <span className="text-xs font-semibold text-primary-700 uppercase tracking-wide">AI Speaking Coach</span>
             </div>
-            <h1 className="text-4xl font-display font-bold text-neutral-800">
+            <h1 className="text-4xl font-display font-bold text-slate-800">
               Real-time <span className="text-primary-600">Speaking Analysis</span>
             </h1>
-            <p className="mt-3 text-neutral-600 max-w-2xl">
+            <p className="mt-3 text-slate-600 max-w-2xl">
               Get instant AI-powered feedback on pronunciation, fluency, grammar, and more as you practice speaking English.
             </p>
           </div>
         </header>
 
         {/* Tab Switcher */}
-        <div className="mb-6 flex gap-3 bg-white border border-neutral-200 rounded-xl p-1.5 shadow-sm">
+        <div className="mb-6 flex gap-3 bg-white border border-slate-200 rounded-xl p-1.5 shadow-sm">
           <button
             onClick={() => setActiveTab('practice')}
             className={`flex-1 px-4 py-2.5 rounded-lg font-semibold transition-all ${
               activeTab === 'practice' 
                 ? 'bg-primary-500 text-white shadow-sm' 
-                : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
+                : 'text-slate-600 hover:text-neutral-900 hover:bg-slate-100'
             }`}
           >
             Speaking Practice
@@ -372,7 +372,7 @@ const AIPractice = () => {
             className={`flex-1 px-4 py-2.5 rounded-lg font-semibold transition-all ${
               activeTab === 'chat' 
                 ? 'bg-primary-500 text-white shadow-sm' 
-                : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
+                : 'text-slate-600 hover:text-neutral-900 hover:bg-slate-100'
             }`}
           >
             AI Chatbot
@@ -381,17 +381,18 @@ const AIPractice = () => {
 
         {activeTab === 'practice' ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <section className="bg-white border border-neutral-200 rounded-2xl p-6 space-y-6 shadow-card">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-neutral-500 font-semibold">Practice Area</p>
-              <h2 className="text-2xl font-display font-semibold text-neutral-800">Speak or Type Below</h2>
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6 shadow-card relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary-50/50 to-transparent pointer-events-none"></div>
+            <div className="relative z-10">
+              <p className="text-xs uppercase tracking-wide text-slate-500 font-semibold">Practice Area</p>
+              <h2 className="text-2xl font-display font-semibold text-slate-800">Speak or Type Below</h2>
             </div>
 
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type or speak any sentence here..."
-              className="w-full min-h-[150px] rounded-2xl bg-neutral-50 border-2 border-neutral-200 px-5 py-4 text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 font-medium transition-all"
+              className="w-full min-h-[150px] rounded-2xl bg-slate-50 border-2 border-slate-200 px-5 py-4 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 font-medium transition-all"
             />
 
             <div className="flex flex-col sm:flex-row gap-3">
@@ -436,10 +437,10 @@ const AIPractice = () => {
           </section>
 
           <section className="space-y-5">
-            <div className="bg-white border border-neutral-200 rounded-2xl p-6">
-              <p className="text-xs uppercase tracking-wide text-neutral-500 font-semibold">Tips for High Scores</p>
-              <h3 className="text-xl font-display font-semibold text-neutral-800 mt-2">Achieving 90+ Scores</h3>
-              <ul className="mt-4 space-y-3 text-neutral-700 text-sm">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6">
+              <p className="text-xs uppercase tracking-wide text-slate-500 font-semibold">Tips for High Scores</p>
+              <h3 className="text-xl font-display font-semibold text-slate-800 mt-2">Achieving 90+ Scores</h3>
+              <ul className="mt-4 space-y-3 text-slate-700 text-sm">
                 <li className="flex items-start">
                   <span className="text-success-500 mr-2">•</span>
                   <span>Speak clearly with proper pronunciation</span>
@@ -471,15 +472,16 @@ const AIPractice = () => {
         </div>
         ) : (
         <div className="grid grid-cols-1 gap-6">
-          <section className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-card h-[600px] flex flex-col">
-            <div className="flex items-center justify-between mb-4">
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card h-[600px] flex flex-col relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary-50/50 to-transparent pointer-events-none"></div>
+            <div className="relative z-10 flex items-center justify-between mb-4">
               <div>
-                <p className="text-xs uppercase tracking-wide text-neutral-500 font-semibold">AI Communication Coach</p>
-                <h2 className="text-2xl font-display font-semibold text-neutral-800">Chat with AI</h2>
+                <p className="text-xs uppercase tracking-wide text-slate-500 font-semibold">AI Communication Coach</p>
+                <h2 className="text-2xl font-display font-semibold text-slate-800">Chat with AI</h2>
               </div>
               <button
                 onClick={() => setChatMessages([])}
-                className="px-4 py-2 rounded-lg bg-neutral-100 text-neutral-700 hover:bg-neutral-200 text-sm font-medium transition-all"
+                className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-medium transition-all"
               >
                 Clear Chat
               </button>
@@ -488,10 +490,10 @@ const AIPractice = () => {
             {/* Chat Messages */}
             <div className="flex-1 overflow-y-auto space-y-4 mb-4 pr-2">
               {chatMessages.length === 0 ? (
-                <div className="flex items-center justify-center h-full text-neutral-500 text-center">
+                <div className="flex items-center justify-center h-full text-slate-500 text-center">
                   <div>
                     <p className="text-2xl mb-2">💬</p>
-                    <p className="font-semibold text-neutral-700">Start a conversation with your AI coach!</p>
+                    <p className="font-semibold text-slate-700">Start a conversation with your AI coach!</p>
                     <p className="text-sm mt-2">Ask questions, practice conversations, or get speaking tips.</p>
                   </div>
                 </div>
@@ -505,7 +507,7 @@ const AIPractice = () => {
                       className={`max-w-[80%] rounded-2xl px-5 py-3 ${
                         msg.role === 'user'
                           ? 'bg-primary-500 text-white'
-                          : 'bg-neutral-100 border-2 border-neutral-200 text-neutral-800'
+                          : 'bg-slate-100 border-2 border-slate-200 text-slate-800'
                       }`}
                     >
                       <p className="text-sm whitespace-pre-wrap font-medium">{msg.content}</p>
@@ -518,8 +520,8 @@ const AIPractice = () => {
               )}
               {chatLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-neutral-100 border-2 border-neutral-200 rounded-2xl px-5 py-3">
-                    <p className="text-neutral-600 font-medium">AI is typing...</p>
+                  <div className="bg-slate-100 border-2 border-slate-200 rounded-2xl px-5 py-3">
+                    <p className="text-slate-600 font-medium">AI is typing...</p>
                   </div>
                 </div>
               )}
@@ -532,7 +534,7 @@ const AIPractice = () => {
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Type your message here..."
-                className="flex-1 rounded-xl bg-neutral-50 border-2 border-neutral-200 px-5 py-3 text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 font-medium transition-all"
+                className="flex-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-5 py-3 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 font-medium transition-all"
                 disabled={chatLoading}
               />
               <button

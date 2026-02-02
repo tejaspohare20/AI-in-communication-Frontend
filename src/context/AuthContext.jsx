@@ -3,8 +3,8 @@ import axios from 'axios'
 
 const AuthContext = createContext()
 
-// Configure axios base URL - use environment variable or fallback to local backend URL
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5002'
+// Configure axios base URL - use environment variable or fallback to proxy path
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 axios.defaults.baseURL = API_BASE_URL
 
 // Log the API base URL for debugging
@@ -46,6 +46,18 @@ export const AuthProvider = ({ children }) => {
       setLoading(false)
     }
   }, [token])
+
+  // Refresh user data periodically to ensure level progress is up to date
+  useEffect(() => {
+    if (user && token && !DEV_MODE) {
+      // Refresh user data every 5 minutes
+      const interval = setInterval(() => {
+        refreshUserData();
+      }, 5 * 60 * 1000); // 5 minutes
+      
+      return () => clearInterval(interval);
+    }
+  }, [user, token]);
 
   const fetchUserProfile = async () => {
     try {
@@ -205,6 +217,31 @@ export const AuthProvider = ({ children }) => {
   // Add isAuthenticated property
   const isAuthenticated = !!user && !!token
 
+  // Function to update user level
+  const updateUserLevel = (newLevel) => {
+    if (user && newLevel) {
+      const updatedUser = { ...user, level: newLevel };
+      setUser(updatedUser);
+      
+      // Also update in localStorage for dev mode
+      if (DEV_MODE) {
+        localStorage.setItem('dev_user', JSON.stringify(updatedUser));
+      }
+    }
+  };
+
+  // Function to refresh user data from backend
+  const refreshUserData = async () => {
+    if (token && !DEV_MODE) {
+      try {
+        const response = await axios.get('/api/auth/profile');
+        setUser(response.data.user);
+      } catch (error) {
+        console.error('Failed to refresh user data:', error);
+      }
+    }
+  };
+
   const value = {
     user,
     login,
@@ -212,7 +249,9 @@ export const AuthProvider = ({ children }) => {
     logout,
     loading,
     token,
-    isAuthenticated // Add isAuthenticated to the context value
+    isAuthenticated,
+    updateUserLevel,
+    refreshUserData
   }
 
   return (

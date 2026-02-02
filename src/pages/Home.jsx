@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import LandingNavbar from '../components/LandingNavbar'
+import LandingNavbar from '../components/NewLandingNavbar'
 
 const featureCards = [
   {
@@ -59,20 +59,20 @@ const Home = () => {
   const isCorrect = submitted && selectedOption === quizQuestion.answerIndex
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <LandingNavbar />
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
 
-      <main className="relative overflow-hidden">
+      <LandingNavbar />
+      <main className="relative z-10">
         <section className="relative max-w-6xl mx-auto px-6 pt-16 pb-12 grid lg:grid-cols-[1.2fr,0.8fr] gap-10 items-center">
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 border border-primary-300 mb-4">
               <span className="text-xl">🎓</span>
               <span className="text-xs font-semibold text-primary-700 uppercase tracking-wide">Speak Fluently</span>
             </div>
-            <h1 className="text-5xl font-display font-bold leading-tight text-neutral-800">
+            <h1 className="text-5xl font-display font-bold leading-tight text-slate-800">
               Become a confident English speaker with AI, peers, and micro-learning.
             </h1>
-            <p className="mt-4 text-neutral-600 text-lg">
+            <p className="mt-4 text-slate-600 text-lg">
               50,000+ learners already trust Speak Better to sharpen interviews, presentations, and everyday conversation.
               Practice daily, track streaks, and level up with our fluency OS.
             </p>
@@ -90,7 +90,7 @@ const Home = () => {
                 I already have an account
               </Link>
             </div>
-            <p className="mt-6 text-sm text-neutral-500">✓ No card needed • ✓ Cancel anytime • ✓ Community-led practice</p>
+            <p className="mt-6 text-sm text-slate-500">✓ No card needed • ✓ Cancel anytime • ✓ Community-led practice</p>
           </div>
 
           <div className="bg-white border border-neutral-200 rounded-3xl p-6 shadow-card">
@@ -98,16 +98,16 @@ const Home = () => {
               <span className="text-sm">🔥</span>
               <span className="text-xs font-semibold text-success-700 uppercase tracking-wide">Live Counter</span>
             </div>
-            <p className="text-4xl font-display font-bold text-neutral-800 mt-3">50,000+</p>
-            <p className="text-neutral-600 mt-1">speakers already improving their English communication.</p>
+            <p className="text-4xl font-display font-bold text-slate-800 mt-3">50,000+</p>
+            <p className="text-slate-600 mt-1">speakers already improving their English communication.</p>
             <div className="mt-6 grid grid-cols-2 gap-4 text-sm">
               <div className="p-4 rounded-2xl bg-primary-50 border border-primary-200">
-                <p className="text-neutral-600 uppercase tracking-wide text-xs font-semibold">Average streak</p>
-                <p className="text-2xl font-bold mt-2 text-neutral-800">18 days</p>
+                <p className="text-slate-600 uppercase tracking-wide text-xs font-semibold">Average streak</p>
+                <p className="text-2xl font-bold mt-2 text-slate-800">18 days</p>
               </div>
               <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-                <p className="text-neutral-600 uppercase tracking-wide text-xs font-semibold">AI sessions / day</p>
-                <p className="text-2xl font-bold mt-2 text-neutral-800">7,200+</p>
+                <p className="text-slate-600 uppercase tracking-wide text-xs font-semibold">AI sessions / day</p>
+                <p className="text-2xl font-bold mt-2 text-slate-800">7,200+</p>
               </div>
             </div>
           </div>
@@ -117,9 +117,9 @@ const Home = () => {
           <div className="grid md:grid-cols-3 gap-6">
             {featureCards.map((card) => (
               <div key={card.title} className="bg-white border border-neutral-200 rounded-3xl p-6 hover:shadow-hover transition-shadow">
-                <p className="text-xs uppercase tracking-wide text-neutral-500 font-semibold">Feature</p>
-                <h3 className="text-xl font-display font-semibold text-neutral-800 mt-2">{card.title}</h3>
-                <p className="text-neutral-600 mt-3 text-sm">{card.desc}</p>
+                <p className="text-xs uppercase tracking-wide text-slate-500 font-semibold">Feature</p>
+                <h3 className="text-xl font-display font-semibold text-slate-800 mt-2">{card.title}</h3>
+                <p className="text-slate-600 mt-3 text-sm">{card.desc}</p>
               </div>
             ))}
           </div>
@@ -127,13 +127,13 @@ const Home = () => {
 
         <section id="grammar" className="relative max-w-6xl mx-auto px-6 py-16 grid lg:grid-cols-2 gap-10">
           <div className="bg-white border border-neutral-200 rounded-3xl p-6 shadow-card">
-            <p className="text-sm uppercase tracking-wide text-neutral-600 font-semibold">English Grammar Quiz</p>
-            <h2 className="text-3xl font-display font-bold text-neutral-800 mt-3">Try a daily grammar micro challenge</h2>
-            <p className="mt-3 text-neutral-600 text-sm">
+            <p className="text-sm uppercase tracking-wide text-slate-600 font-semibold">English Grammar Quiz</p>
+            <h2 className="text-3xl font-display font-bold text-slate-800 mt-3">Try a daily grammar micro challenge</h2>
+            <p className="mt-3 text-slate-600 text-sm">
               Strengthen grammar muscle memory with 60-second checkpoints. Every answer adapts to your level.
             </p>
             <div className="mt-6 space-y-4">
-              <p className="font-semibold text-neutral-800">{quizQuestion.prompt}</p>
+              <p className="font-semibold text-slate-800">{quizQuestion.prompt}</p>
               {quizQuestion.options.map((option, idx) => {
                 const isChosen = selectedOption === idx
                 const correct = quizQuestion.answerIndex === idx
@@ -170,36 +170,36 @@ const Home = () => {
           </div>
 
           <div className="bg-white border border-neutral-200 rounded-3xl p-6 shadow-card space-y-6">
-            <p className="text-sm uppercase tracking-wide text-neutral-600 font-semibold">How Speak Better works</p>
-            <div className="space-y-5 text-sm text-neutral-600">
+            <p className="text-sm uppercase tracking-wide text-slate-600 font-semibold">How Speak Better works</p>
+            <div className="space-y-5 text-sm text-slate-600">
               <div>
-                <p className="font-bold text-neutral-800">1. Diagnose</p>
+                <p className="font-bold text-slate-800">1. Diagnose</p>
                 <p>AI voice scan and grammar quiz map your strengths + growth areas.</p>
               </div>
               <div>
-                <p className="font-bold text-neutral-800">2. Drill</p>
+                <p className="font-bold text-slate-800">2. Drill</p>
                 <p>Practice with AI studio, micro pods, and peer arena every day.</p>
               </div>
               <div>
-                <p className="font-bold text-neutral-800">3. Track</p>
+                <p className="font-bold text-slate-800">3. Track</p>
                 <p>Live dashboard keeps streaks, badges, and time practiced in one place.</p>
               </div>
             </div>
             <div className="rounded-2xl border border-primary-200 bg-gradient-to-br from-primary-50 to-purple-50 p-5">
-              <p className="text-neutral-600 text-sm font-semibold">Motivation</p>
-              <p className="text-2xl font-display font-semibold text-neutral-800 mt-2">“The fastest way to speak confidently is to practice daily.”</p>
+              <p className="text-slate-600 text-sm font-semibold">Motivation</p>
+              <p className="text-2xl font-display font-semibold text-slate-800 mt-2">“The fastest way to speak confidently is to practice daily.”</p>
             </div>
           </div>
         </section>
 
         <section id="stories" className="relative max-w-6xl mx-auto px-6 py-16">
-          <p className="text-sm uppercase tracking-wide text-neutral-600 text-center font-semibold">Community voices</p>
-          <h2 className="text-3xl font-display font-bold text-neutral-800 text-center mt-3">Learners who already speak better</h2>
+          <p className="text-sm uppercase tracking-wide text-slate-600 text-center font-semibold">Community voices</p>
+          <h2 className="text-3xl font-display font-bold text-slate-800 text-center mt-3">Learners who already speak better</h2>
           <div className="mt-10 grid md:grid-cols-3 gap-6">
             {testimonials.map((t) => (
               <div key={t.name} className="bg-white border border-neutral-200 rounded-3xl p-6 shadow-card hover:shadow-hover transition-shadow">
-                <p className="text-neutral-800 text-lg font-medium">&ldquo;{t.quote}&rdquo;</p>
-                <p className="mt-4 text-sm text-neutral-600">
+                <p className="text-slate-800 text-lg font-medium">&ldquo;{t.quote}&rdquo;</p>
+                <p className="mt-4 text-sm text-slate-600">
                   {t.name} · {t.role}
                 </p>
               </div>
@@ -213,8 +213,8 @@ const Home = () => {
               <span className="text-xl">✨</span>
               <span className="text-xs font-semibold text-neutral-700 uppercase tracking-wide">Join Today</span>
             </div>
-            <h3 className="text-3xl font-display font-bold text-neutral-800 mt-4">Ready to speak confidently?</h3>
-            <p className="mt-3 text-neutral-600 text-lg">
+            <h3 className="text-3xl font-display font-bold text-slate-800 mt-4">Ready to speak confidently?</h3>
+            <p className="mt-3 text-slate-600 text-lg">
               Tap into AI coaching, grammar drills, and peer accountability to transform your voice.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">

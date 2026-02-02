@@ -77,9 +77,9 @@ const links = [
   { to: '/ai-practice', label: 'AI Practice' },
   { to: '/peer-chat', label: 'Peer Chat' },
   { to: '/micro-learning', label: 'Micro Learning' },
-  { to: '/progress', label: 'Progress' },
   { to: '/achievements', label: 'Achievements' },
-  { to: '/leaderboard', label: 'Leaderboard' },
+  { to: '/leaderboard', label: 'Time Leaderboard' },
+  { to: '/learning-leaderboard', label: 'Learning Leaderboard' },
   { to: '/admin', label: 'Admin' },
 ]
 

@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Signup = () => {
   const [name, setName] = useState('')
@@ -80,21 +80,17 @@ const Signup = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-success-50 via-white to-success-50 relative overflow-hidden">
-      <div className="absolute inset-0 opacity-30">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-success-300 rounded-full mix-blend-multiply filter blur-3xl animate-pulse" />
-        <div className="absolute bottom-20 right-10 w-72 h-72 bg-primary-300 rounded-full mix-blend-multiply filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col-reverse lg:flex-row items-center gap-8 sm:gap-12">
         <div className="flex-1 w-full">
-          <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-hover border border-neutral-200">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-hover border border-slate-200">
             <div className="text-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-success-100 border border-success-300">
                 <span className="text-2xl">🎯</span>
                 <span className="text-sm font-semibold text-success-700 uppercase tracking-wide">Start Today</span>
               </div>
-              <h2 className="mt-4 text-2xl sm:text-3xl font-display font-semibold text-neutral-800">Create your account</h2>
-              <p className="text-neutral-600 mt-2 text-sm">Join thousands learning English confidently</p>
+              <h2 className="mt-4 text-2xl sm:text-3xl font-display font-semibold text-slate-800">Create your account</h2>
+              <p className="text-slate-600 mt-2 text-sm">Join thousands learning English confidently</p>
             </div>
 
             <form className="mt-6 sm:mt-8 space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
@@ -105,13 +101,13 @@ const Signup = () => {
               )}
               <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-neutral-700">Full Name</label>
+                  <label className="text-sm font-medium text-slate-700">Full Name</label>
                   <input
                     id="name"
                     name="name"
                     type="text"
                     required
-                    className="mt-2 w-full px-4 py-3 rounded-xl bg-neutral-50 border-2 border-neutral-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-neutral-400 text-neutral-800 font-medium transition-all"
+                    className="mt-2 w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-slate-400 text-slate-800 font-medium transition-all"
                     placeholder="Alex Johnson"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -120,14 +116,14 @@ const Signup = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-neutral-700">Email</label>
+                  <label className="text-sm font-medium text-slate-700">Email</label>
                   <input
                     id="email"
                     name="email"
                     type="email"
                     autoComplete="email"
                     required
-                    className="mt-2 w-full px-4 py-3 rounded-xl bg-neutral-50 border-2 border-neutral-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-neutral-400 text-neutral-800 font-medium transition-all"
+                    className="mt-2 w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-slate-400 text-slate-800 font-medium transition-all"
                     placeholder="you@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -136,14 +132,14 @@ const Signup = () => {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-neutral-700">Password</label>
+                    <label className="text-sm font-medium text-slate-700">Password</label>
                     <input
                       id="password"
                       name="password"
                       type="password"
                       autoComplete="new-password"
                       required
-                      className="mt-2 w-full px-4 py-3 rounded-xl bg-neutral-50 border-2 border-neutral-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-neutral-400 text-neutral-800 font-medium transition-all"
+                      className="mt-2 w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-slate-400 text-slate-800 font-medium transition-all"
                       placeholder="Min 6 characters"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -151,14 +147,14 @@ const Signup = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-neutral-700">Confirm Password</label>
+                    <label className="text-sm font-medium text-slate-700">Confirm Password</label>
                     <input
                       id="confirmPassword"
                       name="confirmPassword"
                       type="password"
                       autoComplete="new-password"
                       required
-                      className="mt-2 w-full px-4 py-3 rounded-xl bg-neutral-50 border-2 border-neutral-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-neutral-400 text-neutral-800 font-medium transition-all"
+                      className="mt-2 w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:ring-2 focus:ring-success-500 focus:border-success-500 outline-none placeholder:text-slate-400 text-slate-800 font-medium transition-all"
                       placeholder="Re-type password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
@@ -179,7 +175,7 @@ const Signup = () => {
                 {loading ? 'Creating account...' : 'GET STARTED'}
               </button>
 
-              <p className="text-center text-sm text-neutral-600">
+              <p className="text-center text-sm text-slate-600">
                 Already practicing?{' '}
                 <Link 
                   to="/login" 
@@ -199,10 +195,10 @@ const Signup = () => {
             <span className="text-xl">🚀</span>
             <span className="text-xs font-semibold text-success-700 uppercase tracking-wide">Micro Learning</span>
           </div>
-          <h1 className="mt-6 text-3xl sm:text-4xl md:text-5xl font-display font-bold leading-tight text-neutral-800">
+          <h1 className="mt-6 text-3xl sm:text-4xl md:text-5xl font-display font-bold leading-tight text-slate-800">
             Build unstoppable <span className="text-success-600">speaking momentum.</span>
           </h1>
-          <p className="mt-4 text-lg text-neutral-600 max-w-xl">
+          <p className="mt-4 text-lg text-slate-600 max-w-xl">
             Daily habits, AI coaching, and real humans in the loop — engineered to keep your streaks
             glowing and your confidence compounding.
           </p>
@@ -214,12 +210,12 @@ const Signup = () => {
               { title: 'Micro Lessons', desc: '5-min story-based learning loops', emoji: '📚' },
               { title: 'Streak Engine', desc: 'Rewards that grow with your consistency', emoji: '🔥' },
             ].map((item) => (
-              <div key={item.title} className="bg-white border border-neutral-200 rounded-2xl p-5 hover:shadow-md transition-shadow">
+              <div key={item.title} className="bg-white border border-slate-200 rounded-2xl p-5 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-2xl">{item.emoji}</span>
-                  <p className="text-sm font-bold text-neutral-800 uppercase tracking-wide">{item.title}</p>
+                  <p className="text-sm font-bold text-slate-800 uppercase tracking-wide">{item.title}</p>
                 </div>
-                <p className="text-sm text-neutral-600">{item.desc}</p>
+                <p className="text-sm text-slate-600">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -228,7 +224,7 @@ const Signup = () => {
       
       {/* Footer Trust Badge */}
       <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
-        <p className="text-sm text-neutral-500 text-center">
+        <p className="text-sm text-slate-500 text-center">
           ✨ Join 50,000+ learners • Free to start • No credit card required
         </p>
       </div>

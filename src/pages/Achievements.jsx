@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import Navbar from '../components/Navbar'
+import Navbar from '../components/NewNavbar'
 import axios from 'axios'
 
 const Achievements = () => {
@@ -185,27 +185,27 @@ const Achievements = () => {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
       <Navbar />
       <div className="max-w-7xl mx-auto px-6 py-12">
         <header className="mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-warning-100 border border-warning-300 mb-4">
             <span className="text-xl">🏆</span>
-            <span className="text-xs font-semibold text-warning-700 uppercase tracking-wide">Achievement System</span>
+            <span className="text-xs font-semibold text-warning-700 uppercase tracking-wide drop-shadow-sm">Achievement System</span>
           </div>
-          <h1 className="text-4xl font-display font-bold text-neutral-800">Level up your communication avatar</h1>
-          <p className="mt-3 text-neutral-600 font-medium">
+          <h1 className="text-4xl font-display font-bold text-gray-800 drop-shadow-sm">Level up your communication avatar</h1>
+          <p className="mt-3 text-gray-600 font-medium drop-shadow-sm">
             {stats.unlocked} unlocked • {stats.locked} to go. Collect badges by keeping streaks alive,
             completing micro pods, and leading weekly practice charts.
           </p>
           <div className="mt-6">
-            <div className="h-3 rounded-full bg-neutral-200 overflow-hidden">
+            <div className="h-3 rounded-full bg-white/30 backdrop-blur-sm border border-white/20 overflow-hidden shadow-inner">
               <div
-                className="h-full bg-gradient-to-r from-primary-500 via-success-500 to-warning-500 rounded-full transition-all duration-1000"
+                className="h-full bg-gradient-to-r from-primary-500 via-success-500 to-warning-500 rounded-full transition-all duration-1000 shadow-sm"
                 style={{ width: `${stats.percentage}%` }}
               />
             </div>
-            <p className="text-xs text-neutral-600 mt-2 font-medium">
+            <p className="text-xs text-gray-700 mt-2 font-medium drop-shadow-sm">
               {stats.unlocked} / {stats.total} badges secured
             </p>
           </div>
@@ -213,19 +213,20 @@ const Achievements = () => {
 
         {loading ? (
           <div className="text-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-neutral-200 border-t-primary-500 mx-auto"></div>
-            <p className="mt-4 text-neutral-600">Loading achievements...</p>
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/30 border-t-primary-500 mx-auto shadow-lg"></div>
+            <p className="mt-4 text-gray-700 drop-shadow-sm">Loading achievements...</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {achievements.map((achievement) => (
+            {achievements.map((achievement, index) => (
               <div
                 key={achievement._id}
-                className={`rounded-2xl p-6 border-2 shadow-card transition-all duration-300 hover:shadow-lg ${
+                className={`rounded-2xl p-6 border-2 backdrop-blur-sm transition-all duration-300 hover:shadow-xl ${
                   achievement.unlocked
-                    ? 'bg-gradient-to-br from-white to-neutral-50 border-success-300 transform hover:-translate-y-1'
-                    : 'bg-white border-neutral-200 opacity-80'
+                    ? 'bg-white/90 border-white/30 transform hover:-translate-y-1'
+                    : 'bg-white/70 border-white/20 opacity-80'
                 }`}
+                style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -234,7 +235,7 @@ const Achievements = () => {
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         achievement.unlocked 
                           ? `bg-gradient-to-r ${getCategoryColor(achievement.category)} text-white`
-                          : 'bg-neutral-200 text-neutral-800'
+                          : 'bg-slate-200 text-slate-800'
                       }`}>
                         {getCategoryLabel(achievement.category)}
                       </span>
@@ -246,14 +247,14 @@ const Achievements = () => {
                       Unlocked
                     </span>
                   ) : (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-neutral-100 text-neutral-600">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
                       Locked
                     </span>
                   )}
                 </div>
 
-                <h3 className="mt-4 text-xl font-display font-semibold text-neutral-800">{achievement.name}</h3>
-                <p className="mt-2 text-neutral-600 text-sm">{achievement.description}</p>
+                <h3 className="mt-4 text-xl font-display font-semibold text-slate-800">{achievement.name}</h3>
+                <p className="mt-2 text-slate-600 text-sm">{achievement.description}</p>
 
                 <div className="mt-4 flex items-center justify-between">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-100 text-primary-800">
@@ -261,7 +262,7 @@ const Achievements = () => {
                   </span>
                   
                   {achievement.unlocked && achievement.unlockedAt && (
-                    <p className="text-xs text-neutral-500 font-medium">
+                    <p className="text-xs text-slate-500 font-medium">
                       {new Date(achievement.unlockedAt).toLocaleDateString('en-US', { 
                         month: 'short', 
                         day: 'numeric' 

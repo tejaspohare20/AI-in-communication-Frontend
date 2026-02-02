@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Navbar from '../components/Navbar'
+import Navbar from '../components/NewNavbar'
 import axios from 'axios'
+import { useGamification } from '../components/GamificationSystem'
 
 // Utility function to shuffle array
 const shuffleArray = (array) => {
@@ -15,6 +16,7 @@ const shuffleArray = (array) => {
 
 const MicroLearning = () => {
   const [lessons, setLessons] = useState([])
+  const { addXP, addAchievement, updateStreak, completeDailyGoal } = useGamification()
   const [loading, setLoading] = useState(true)
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [selectedLesson, setSelectedLesson] = useState(null)
@@ -101,6 +103,24 @@ const MicroLearning = () => {
       if (selectedLesson && selectedLesson._id === lessonId) {
         setSelectedLesson({ ...selectedLesson, completed: true })
       }
+      
+      // Award XP for completing the lesson
+      addXP(15, 'micro_lesson_completed');
+      
+      // Complete daily goal
+      completeDailyGoal();
+      
+      // Award achievement for completing first micro lesson
+      const completedCount = lessons.filter(lesson => lesson.completed).length;
+      if (completedCount === 0) {  // This is the first lesson
+        addAchievement({
+          _id: 'first_micro_lesson',
+          name: 'First Micro Lesson',
+          description: 'Complete your first micro lesson',
+          icon: '🎯',
+          category: 'milestone'
+        });
+      }
     } catch (error) {
       console.error('Failed to complete lesson:', error)
     }
@@ -131,33 +151,10 @@ const MicroLearning = () => {
   const handleTakeQuiz = () => {
     if (!selectedLesson || !selectedLesson.quizQuestions) return
     
-    // Shuffle questions and their options
-    const shuffled = selectedLesson.quizQuestions.map(question => {
-      // Create array of option indices
-      const optionIndices = question.options.map((_, index) => index)
-      // Shuffle the indices
-      const shuffledIndices = shuffleArray(optionIndices)
-      
-      // Create new options array based on shuffled indices
-      const shuffledOptions = shuffledIndices.map(index => question.options[index])
-      
-      // Find new correct answer index
-      const newCorrectAnswer = shuffledIndices.indexOf(question.correctAnswer)
-      
-      return {
-        ...question,
-        options: shuffledOptions,
-        correctAnswer: newCorrectAnswer,
-        originalIndices: shuffledIndices // Keep track of original indices for answer mapping
-      }
-    })
-    
-    // Shuffle the questions themselves
-    const finalShuffledQuestions = shuffleArray(shuffled)
-    
-    setShuffledQuestions(finalShuffledQuestions)
+    // Use original questions without shuffling
+    setShuffledQuestions(selectedLesson.quizQuestions)
     setQuizMode(true)
-    setQuizAnswers(Array(finalShuffledQuestions.length).fill(null))
+    setQuizAnswers(Array(selectedLesson.quizQuestions.length).fill(null))
   }
 
   const handleQuizAnswerChange = (questionIndex, optionIndex) => {
@@ -167,7 +164,7 @@ const MicroLearning = () => {
   }
 
   const handleSubmitQuiz = async () => {
-    if (!selectedLesson || (!shuffledQuestions.length && !selectedLesson.quizQuestions)) return
+    if (!selectedLesson || !shuffledQuestions.length) return
     
     // Check if all questions are answered
     const unanswered = quizAnswers.some(answer => answer === null)
@@ -179,19 +176,37 @@ const MicroLearning = () => {
     try {
       setSubmittingQuiz(true)
       
-      // Map answers back to original indices if questions were shuffled
-      const questionsToUse = shuffledQuestions.length > 0 ? shuffledQuestions : selectedLesson.quizQuestions
-      const originalAnswers = quizAnswers.map((answer, index) => {
-        const question = questionsToUse[index]
-        // If we have original indices mapping, map back to original answer index
-        if (question.originalIndices && answer !== null) {
-          return question.originalIndices[answer]
-        }
-        return answer
-      })
-      
-      const response = await axios.post(`/api/micro-learning/${selectedLesson._id}/quiz`, { answers: originalAnswers })
+      // Use answers directly without mapping since there's no shuffling
+      const response = await axios.post(`/api/micro-learning/${selectedLesson._id}/quiz`, { answers: quizAnswers })
       setQuizResults(response.data)
+      
+      // Award XP based on quiz score
+      const score = response.data.score;
+      if (score >= 80) {
+        addXP(25, 'quiz_passed');
+        
+        // Award achievement for passing quiz with high score
+        if (score === 100) {
+          addAchievement({
+            _id: 'perfect_quiz',
+            name: 'Perfect Score',
+            description: 'Score 100% on a micro lesson quiz',
+            icon: '⭐',
+            category: 'mastery'
+          });
+          
+          // If score is 100%, mark the lesson as completed in the frontend state
+          setLessons((prev) => prev.map((lesson) => (lesson._id === selectedLesson._id ? { ...lesson, completed: true } : lesson)))
+          
+          // Also update the selected lesson if we're viewing it
+          setSelectedLesson({ ...selectedLesson, completed: true });
+        }
+      } else {
+        addXP(10, 'quiz_attempted');
+      }
+      
+      // Complete daily goal
+      completeDailyGoal();
     } catch (error) {
       console.error('Failed to submit quiz:', error)
       alert('Failed to submit quiz. Please try again.')
@@ -219,8 +234,17 @@ const MicroLearning = () => {
   }
 
   if (selectedLesson && quizResults) {
+    const handleRetakeQuiz = () => {
+      setQuizResults(null)
+      // Reset states properly for retaking quiz
+      setShuffledQuestions([])
+      setQuizAnswers([])
+      // Reinitialize the quiz after state updates
+      setTimeout(() => handleTakeQuiz(), 0)
+    }
+
     return (
-      <div className="min-h-screen bg-neutral-50">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-4xl mx-auto px-6 py-12">
           <button 
@@ -233,16 +257,16 @@ const MicroLearning = () => {
             ← Back to lesson
           </button>
           
-          <div className="bg-white border border-neutral-200 rounded-2xl p-8 shadow-card">
+          <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-card">
             <div className="text-center mb-8">
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-success-100 text-success-600 mb-4">
                 <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h1 className="text-3xl font-display font-bold text-neutral-800 mb-2">Quiz Results</h1>
+              <h1 className="text-3xl font-display font-bold text-slate-800 mb-2">Quiz Results</h1>
               <p className="text-5xl font-display font-bold text-primary-600 mb-2">{quizResults.score}%</p>
-              <p className="text-neutral-600">{quizResults.message}</p>
+              <p className="text-slate-600">{quizResults.message}</p>
               {quizResults.bonusPoints > 0 && (
                 <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-success-100 text-success-700">
                   <span>⭐</span>
@@ -267,17 +291,17 @@ const MicroLearning = () => {
                       )}
                     </div>
                     <div>
-                      <h3 className="font-medium text-neutral-800">{result.question}</h3>
+                      <h3 className="font-medium text-slate-800">{result.question}</h3>
                       <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2">
                         <div>
-                          <p className="text-sm text-neutral-600">Your answer:</p>
+                          <p className="text-sm text-slate-600">Your answer:</p>
                           <p className={`font-medium ${result.isCorrect ? 'text-success-700' : 'text-red-700'}`}>
                             {result.options[result.userAnswer]}
                           </p>
                         </div>
                         {!result.isCorrect && (
                           <div>
-                            <p className="text-sm text-neutral-600">Correct answer:</p>
+                            <p className="text-sm text-slate-600">Correct answer:</p>
                             <p className="font-medium text-success-700">
                               {result.options[result.correctAnswer]}
                             </p>
@@ -285,8 +309,8 @@ const MicroLearning = () => {
                         )}
                       </div>
                       {result.explanation && (
-                        <div className="mt-3 p-3 bg-neutral-100 rounded-lg">
-                          <p className="text-sm text-neutral-700">
+                        <div className="mt-3 p-3 bg-slate-100 rounded-lg">
+                          <p className="text-sm text-slate-700">
                             <span className="font-medium">Explanation:</span> {result.explanation}
                           </p>
                         </div>
@@ -303,15 +327,12 @@ const MicroLearning = () => {
                   setQuizResults(null)
                   setQuizMode(false)
                 }}
-                className="flex-1 py-3 rounded-xl font-bold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors"
+                className="flex-1 py-3 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
               >
                 Back to Lesson
               </button>
               <button
-                onClick={() => {
-                  setQuizResults(null)
-                  handleTakeQuiz()
-                }}
+                onClick={handleRetakeQuiz}
                 className="flex-1 py-3 rounded-xl font-bold bg-primary-500 text-white hover:bg-primary-600 transition-colors"
               >
                 Retake Quiz
@@ -323,13 +344,15 @@ const MicroLearning = () => {
     )
   }
 
-  if (selectedLesson && quizMode && (selectedLesson.quizQuestions || shuffledQuestions.length > 0)) {
-    const questionsToDisplay = shuffledQuestions.length > 0 ? shuffledQuestions : selectedLesson.quizQuestions
+  if (selectedLesson && quizMode && shuffledQuestions.length > 0) {
+    // Use shuffledQuestions directly since they're not actually shuffled
+    const questionsToDisplay = shuffledQuestions
     
     return (
-      <div className="min-h-screen bg-neutral-50">
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
+        
         <Navbar />
-        <div className="max-w-4xl mx-auto px-6 py-12">
+        <div className="max-w-4xl mx-auto px-6 py-12 relative z-10">
           <button 
             onClick={() => setQuizMode(false)}
             className="flex items-center gap-2 text-primary-600 font-medium mb-6 hover:text-primary-700 transition-colors"
@@ -337,16 +360,16 @@ const MicroLearning = () => {
             ← Back to lesson
           </button>
           
-          <div className="bg-white border border-neutral-200 rounded-2xl p-8 shadow-card">
+          <div className="bg-white/80 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-xl">
             <div className="mb-8">
-              <h1 className="text-3xl font-display font-bold text-neutral-800 mb-2">Quiz: {selectedLesson.title}</h1>
-              <p className="text-neutral-600">Test your knowledge with this quick quiz</p>
+              <h1 className="text-3xl font-display font-bold text-gray-800 mb-2">Quiz: {selectedLesson.title}</h1>
+              <p className="text-gray-600">Test your knowledge with this quick quiz</p>
             </div>
             
             <div className="space-y-8">
               {questionsToDisplay.map((question, qIndex) => (
-                <div key={qIndex} className="border border-neutral-200 rounded-xl p-6">
-                  <h3 className="font-medium text-neutral-800 mb-4">
+                <div key={qIndex} className="border border-white/20 rounded-xl p-6 bg-white/60">
+                  <h3 className="font-medium text-gray-800 mb-4">
                     {qIndex + 1}. {question.question}
                   </h3>
                   
@@ -356,8 +379,8 @@ const MicroLearning = () => {
                         key={oIndex} 
                         className={`flex items-start gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${
                           quizAnswers[qIndex] === oIndex 
-                            ? 'border-primary-500 bg-primary-50' 
-                            : 'border-neutral-200 hover:border-neutral-300'
+                            ? 'border-primary-500 bg-primary-50/50' 
+                            : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
                         <input
@@ -367,7 +390,7 @@ const MicroLearning = () => {
                           onChange={() => handleQuizAnswerChange(qIndex, oIndex)}
                           className="mt-1 h-4 w-4 text-primary-600 focus:ring-primary-500"
                         />
-                        <span className="text-neutral-700">{option}</span>
+                        <span className="text-gray-700">{option}</span>
                       </label>
                     ))}
                   </div>
@@ -380,8 +403,8 @@ const MicroLearning = () => {
               disabled={submittingQuiz}
               className={`w-full mt-8 py-4 rounded-xl font-bold transition-all ${
                 submittingQuiz
-                  ? 'bg-neutral-300 text-neutral-500 cursor-not-allowed'
-                  : 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 shadow-lg'
               }`}
             >
               {submittingQuiz ? 'Submitting...' : 'Submit Quiz'}
@@ -394,9 +417,10 @@ const MicroLearning = () => {
 
   if (selectedLesson) {
     return (
-      <div className="min-h-screen bg-neutral-50">
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
+        
         <Navbar />
-        <div className="max-w-4xl mx-auto px-6 py-12">
+        <div className="max-w-4xl mx-auto px-6 py-12 relative z-10">
           <button 
             onClick={handleBackToList}
             className="flex items-center gap-2 text-primary-600 font-medium mb-6 hover:text-primary-700 transition-colors"
@@ -404,48 +428,48 @@ const MicroLearning = () => {
             ← Back to all lessons
           </button>
           
-          <div className="bg-white border border-neutral-200 rounded-2xl p-8 shadow-card">
+          <div className="bg-white/80 backdrop-blur-sm border border-white/20 rounded-2xl p-8 shadow-xl">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
-                <h1 className="text-3xl font-display font-bold text-neutral-800 mb-2">{selectedLesson.title}</h1>
-                <p className="text-neutral-600">{selectedLesson.description}</p>
+                <h1 className="text-3xl font-display font-bold text-gray-800 mb-2">{selectedLesson.title}</h1>
+                <p className="text-gray-600">{selectedLesson.description}</p>
               </div>
               {selectedLesson.completed && (
-                <span className="px-4 py-2 rounded-full bg-success-100 text-success-700 font-bold text-sm">
+                <span className="px-4 py-2 rounded-full bg-gradient-to-r from-success-500/20 to-success-400/20 text-success-700 font-bold text-sm">
                   Completed
                 </span>
               )}
             </div>
             
             <div className="flex flex-wrap gap-4 mb-8">
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${categoryStyles[selectedLesson.category] || 'bg-gray-100 text-gray-800'}`}>
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${categoryStyles[selectedLesson.category] || 'bg-gray-100/50 text-gray-800'}`}>
                 {selectedLesson.category}
               </span>
               <span
                 className={`px-3 py-1 rounded-full text-xs font-semibold border-2 bg-gradient-to-r ${
-                  pillStyles[selectedLesson.difficulty] || 'bg-neutral-100 text-neutral-700 border-neutral-300'
+                  pillStyles[selectedLesson.difficulty] || 'bg-gray-100/50 text-gray-700 border-gray-300'
                 }`}
               >
                 {selectedLesson.difficulty}
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-700 border-2 border-neutral-300">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100/50 text-gray-700 border-2 border-gray-300">
                 ⏱ {selectedLesson.estimatedTime} min
               </span>
             </div>
             
             <div className="prose max-w-none mb-8">
-              <h2 className="text-xl font-display font-bold text-neutral-800 mb-4">Lesson Content</h2>
-              <p className="text-neutral-700 whitespace-pre-line">{selectedLesson.content}</p>
+              <h2 className="text-xl font-display font-bold text-gray-800 mb-4">Lesson Content</h2>
+              <p className="text-gray-700 whitespace-pre-line">{selectedLesson.content}</p>
             </div>
             
             {selectedLesson.keyPoints && selectedLesson.keyPoints.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-xl font-display font-bold text-neutral-800 mb-4">Key Points</h2>
+                <h2 className="text-xl font-display font-bold text-gray-800 mb-4">Key Points</h2>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {selectedLesson.keyPoints.map((point, index) => (
                     <li key={index} className="flex items-start gap-2">
                       <span className="text-primary-500 mt-1">•</span>
-                      <span className="text-neutral-700">{point}</span>
+                      <span className="text-gray-700">{point}</span>
                     </li>
                   ))}
                 </ul>
@@ -454,30 +478,28 @@ const MicroLearning = () => {
             
             {selectedLesson.practiceExercise && (
               <div className="mb-8">
-                <h2 className="text-xl font-display font-bold text-neutral-800 mb-4">Practice Exercise</h2>
-                <div className="bg-primary-50 border border-primary-200 rounded-xl p-5">
-                  <p className="text-neutral-700">{selectedLesson.practiceExercise}</p>
+                <h2 className="text-xl font-display font-bold text-gray-800 mb-4">Practice Exercise</h2>
+                <div className="bg-primary-50/30 border border-primary-200/50 rounded-xl p-5">
+                  <p className="text-gray-700">{selectedLesson.practiceExercise}</p>
                 </div>
               </div>
             )}
             
             <div className="flex flex-wrap gap-3">
-              <button
-                onClick={() => handleCompleteLesson(selectedLesson._id)}
-                disabled={selectedLesson.completed}
-                className={`flex-1 py-3 rounded-xl font-bold transition-all ${
-                  selectedLesson.completed
-                    ? 'bg-neutral-100 text-neutral-500 cursor-not-allowed border-2 border-neutral-200'
-                    : 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
-                }`}
-              >
-                {selectedLesson.completed ? 'Lesson Completed' : 'Mark as Complete'}
-              </button>
+              {selectedLesson.completed ? (
+                <div className="flex-1 py-3 rounded-xl font-bold bg-gray-100/50 text-gray-500 text-center border-2 border-gray-200">
+                  Lesson Completed
+                </div>
+              ) : (
+                <div className="flex-1 py-3 rounded-xl font-bold bg-gray-100/50 text-gray-500 text-center border-2 border-gray-200">
+                  Complete the quiz to finish lesson
+                </div>
+              )}
               
               {selectedLesson.quizQuestions && selectedLesson.quizQuestions.length > 0 && (
                 <button
                   onClick={handleTakeQuiz}
-                  className="flex-1 py-3 rounded-xl font-bold bg-secondary-500 text-white hover:bg-secondary-600 shadow-sm transition-colors"
+                  className="flex-1 py-3 rounded-xl font-bold bg-gradient-to-r from-secondary-500 to-secondary-600 text-white hover:from-secondary-600 hover:to-secondary-700 shadow-lg transition-all"
                 >
                   Take Quiz ({selectedLesson.quizQuestions.length} questions)
                 </button>
@@ -490,16 +512,17 @@ const MicroLearning = () => {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
+      
       <Navbar />
-      <div className="max-w-7xl mx-auto px-6 py-12">
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
         <header className="mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-success-100 border border-success-300 mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-success-500/20 to-success-400/20 border border-success-300/50 mb-4">
             <span className="text-xl">📚</span>
             <span className="text-xs font-semibold text-success-700 uppercase tracking-wide">Micro Learning Pods</span>
           </div>
-          <h1 className="text-4xl font-display font-bold text-neutral-800">Learn in beautifully small loops</h1>
-          <p className="mt-3 text-neutral-600 max-w-2xl font-medium">
+          <h1 className="text-4xl font-display font-bold text-gray-800">Learn in beautifully small loops</h1>
+          <p className="mt-3 text-gray-600 max-w-2xl font-medium">
             Story-driven lessons engineered for attention, retention, and rapid feedback cycles. Each pod takes less than
             10 minutes.
           </p>
@@ -513,8 +536,8 @@ const MicroLearning = () => {
               onClick={() => setSelectedCategory(category)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 selectedCategory === category
-                  ? 'bg-primary-500 text-white shadow-sm'
-                  : 'bg-white text-neutral-700 border border-neutral-200 hover:bg-neutral-50'
+                  ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg'
+                  : 'bg-white/80 text-gray-700 border border-white/20 hover:bg-white/90 backdrop-blur-sm'
               }`}
             >
               {category}
@@ -524,58 +547,56 @@ const MicroLearning = () => {
 
         {loading ? (
           <div className="text-center py-20">
-            <div className="inline-flex flex-col items-center gap-3 text-neutral-600">
-              <div className="animate-spin rounded-full h-16 w-16 border-4 border-neutral-200 border-t-primary-500"></div>
+            <div className="inline-flex flex-col items-center gap-3 text-gray-600">
+              <div className="animate-spin rounded-full h-16 w-16 border-4 border-gray-200 border-t-primary-500"></div>
               <p className="font-medium">Loading your pods...</p>
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {lessons.map((lesson) => (
-              <div key={lesson._id} className="bg-white border border-neutral-200 rounded-2xl p-6 flex flex-col space-y-4 shadow-card hover:shadow-hover transition-shadow">
+              <div key={lesson._id} className="bg-white/80 backdrop-blur-sm border border-white/20 rounded-2xl p-6 flex flex-col space-y-4 shadow-xl hover:shadow-2xl transition-all">
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className={`px-2 py-1 rounded text-xs font-semibold ${categoryStyles[lesson.category] || 'bg-gray-100 text-gray-800'}`}>
+                      <span className={`px-2 py-1 rounded text-xs font-semibold ${categoryStyles[lesson.category] || 'bg-gray-100/50 text-gray-800'}`}>
                         {lesson.category}
                       </span>
                     </div>
-                    <h3 className="text-xl font-display font-semibold text-neutral-800">{lesson.title}</h3>
+                    <h3 className="text-xl font-display font-semibold text-gray-800">{lesson.title}</h3>
                   </div>
                   {lesson.completed && <span className="text-success-600 text-sm font-bold">Completed</span>}
                 </div>
 
-                <p className="text-neutral-600 text-sm flex-1 font-medium">{lesson.description}</p>
+                <p className="text-gray-600 text-sm flex-1 font-medium">{lesson.description}</p>
 
                 <div className="flex items-center justify-between">
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold border-2 bg-gradient-to-r ${
-                      pillStyles[lesson.difficulty] || 'bg-neutral-100 text-neutral-700 border-neutral-300'
+                      pillStyles[lesson.difficulty] || 'bg-gray-100/50 text-gray-700 border-gray-300'
                     }`}
                   >
                     {lesson.difficulty}
                   </span>
-                  <span className="text-neutral-600 text-sm font-medium">⏱ {lesson.estimatedTime} min</span>
+                  <span className="text-gray-600 text-sm font-medium">⏱ {lesson.estimatedTime} min</span>
                 </div>
 
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleViewLesson(lesson._id)}
-                    className="flex-1 py-2.5 rounded-lg font-medium text-primary-600 border border-primary-200 hover:bg-primary-50 transition-colors"
+                    className="flex-1 py-2.5 rounded-lg font-medium text-primary-600 border border-primary-200/50 hover:bg-primary-50/50 transition-colors backdrop-blur-sm"
                   >
                     View
                   </button>
-                  <button
-                    onClick={() => handleCompleteLesson(lesson._id)}
-                    disabled={lesson.completed}
-                    className={`flex-1 py-2.5 rounded-lg font-medium transition-all ${
-                      lesson.completed
-                        ? 'bg-neutral-100 text-neutral-500 cursor-not-allowed border-2 border-neutral-200'
-                        : 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
-                    }`}
-                  >
-                    {lesson.completed ? 'Done' : 'Complete'}
-                  </button>
+                  {lesson.completed ? (
+                    <div className="flex-1 py-2.5 rounded-lg font-medium bg-gray-100/50 text-gray-500 text-center border-2 border-gray-200">
+                      Done
+                    </div>
+                  ) : (
+                    <div className="flex-1 py-2.5 rounded-lg font-medium bg-gray-100/50 text-gray-500 text-center border-2 border-gray-200">
+                      Quiz Required
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
